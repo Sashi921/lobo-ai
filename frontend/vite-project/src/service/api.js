@@ -3,7 +3,10 @@ import { getAuthToken } from "./session.js";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+)
+  .trim()
+  .replace(/^["']|["']$/g, "")
+  .replace(/\/$/, "");
 
 export const getApiUrl = (path) => {
   const normalizedPath = path.startsWith("/")
@@ -49,16 +52,34 @@ export const request = async (path, options = {}) => {
     requestHeaders.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(getApiUrl(path), {
-    method,
-    credentials,
-    headers: requestHeaders,
-    body: hasBody
-      ? body instanceof FormData || typeof body === "string"
-        ? body
-        : JSON.stringify(body)
-      : undefined
-  });
+  let response;
+  try {
+    response = await fetch(getApiUrl(path), {
+      method,
+      credentials,
+      headers: requestHeaders,
+      body: hasBody
+        ? body instanceof FormData || typeof body === "string"
+          ? body
+          : JSON.stringify(body)
+        : undefined
+    });
+  } catch (err) {
+    const isLocalhostTarget = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(API_BASE_URL);
+    const isRemoteSite =
+      typeof window !== "undefined" &&
+      !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+
+    if (isRemoteSite && isLocalhostTarget) {
+      throw new Error(
+        "Backend URL is not configured (VITE_API_BASE_URL is pointing to localhost:8000). Set it in Vercel and redeploy."
+      );
+    }
+
+    throw new Error(
+      `Cannot reach backend (${API_BASE_URL}). Check if the server is running and CORS allows this site.`
+    );
+  }
 
   const data = await parseResponse(response);
 
