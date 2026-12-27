@@ -1,0 +1,42 @@
+.scroll-stack-scroller {
+  position: relative;
+  width: 100%;
+  /* Removed overflow-y: auto and height: 100% to allow window scrolling */
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  will-change: scroll-position;
+}
+
+.scroll-stack-inner {
+  padding: 10vh 8vw 20vh;
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.scroll-stack-card-wrapper {
+  position: relative;
+}
+
+.scroll-stack-card {
+  transform-origin: top center;
+  will-change: transform, filter;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  height: 20rem;
+  width: 100%;
+  margin: 0;
+  padding: 3rem;
+  border-radius: 36px;
+  box-sizing: border-box;
+  /* Improve mobile performance */
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  position: relative;
+}
+
+.scroll-stack-end {
+  width: 100%;
+  height: 1px;
+}
