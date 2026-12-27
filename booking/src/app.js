@@ -16,8 +16,18 @@ const app = express();
 // Middleware
 app.use(express.json());
 
+const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173,https://lobo-ai-lilac.vercel.app")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+
 app.use(cors({
-    origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ""))) {
+            return callback(null, true);
+        }
+        return callback(new Error("CORS policy blocked this origin"));
+    },
     credentials: true
 }));
 
